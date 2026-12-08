@@ -1,0 +1,6 @@
+name: astrbot_plugin_santahat
+display_name: 头像圣诞帽
+desc: 给 QQ 头像或群聊图片自然 P 上一顶红白圣诞帽。支持直接发「圣诞帽」给自己戴、「@对方 圣诞帽」给对方头像戴、以及发图或引用图片加「圣诞帽」给原图戴；收到指令默认在消息下贴表情回应，回复绝不真 @ 人。调用自定义 OpenAI 兼容 /v1/images/edits 接口（默认 gpt-image-2.6），支持可选自定义 CA 证书。
+author: MinatoZei
+version: "1.0.0"
+repo: "https://github.com/MinatoZei/astrbot_plugin_santahat"

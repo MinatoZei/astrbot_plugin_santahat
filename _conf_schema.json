@@ -1,0 +1,140 @@
+{
+  "enable": {
+    "type": "bool",
+    "description": "插件总开关",
+    "hint": "关闭后命中触发词的消息会被静默吞掉，不回复也不交给默认 LLM 接话；普通聊天不受影响",
+    "default": true
+  },
+  "api_base_url": {
+    "type": "string",
+    "description": "生图接口 Base URL",
+    "hint": "OpenAI 兼容接口地址，例如 https://api.openai.com/v1 或自建中转地址，自动归一化到 /v1/images/edits（支持带或不带 /v1，也可直接填完整 /v1/images/edits 地址）",
+    "default": ""
+  },
+  "api_key": {
+    "type": "string",
+    "description": "接口 API Key",
+    "hint": "Bearer Token；留空则无法调用接口。请勿写入源码仓库，建议在 WebUI 或权限 600 的插件配置文件中填写",
+    "default": ""
+  },
+  "model": {
+    "type": "string",
+    "description": "改图模型名",
+    "hint": "传给 /v1/images/edits 的 model 字段，默认 gpt-image-2.6",
+    "default": "gpt-image-2.6"
+  },
+  "ca_cert": {
+    "type": "string",
+    "description": "自定义 CA 证书（选填）",
+    "hint": "留空走系统默认 CA 或本地 HTTP 中转；可填容器内 PEM 文件路径（如 /AstrBot/data/certs/custom-ca.pem），或直接粘贴 -----BEGIN CERTIFICATE----- 正文（兼容单行 \\n 转义）。填了但无效/不存在时会明确报错，绝不跳过 TLS 校验",
+    "default": ""
+  },
+  "image_size": {
+    "type": "string",
+    "description": "头像模式请求尺寸（size）",
+    "hint": "仅头像模式传给接口的 size 参数（如 1024x1024），留空则不传；图片模式默认省略 size 以跟随原图比例",
+    "default": "1024x1024"
+  },
+  "image_quality": {
+    "type": "string",
+    "description": "请求画质档位（quality）",
+    "hint": "如 low / medium / high / auto；留空则不传该字段，以兼容不同自定义模型",
+    "default": "medium"
+  },
+  "output_size": {
+    "type": "int",
+    "description": "头像模式输出边长（像素）",
+    "hint": "仅作用于头像模式（0–2048）：0 保持模型原生尺寸，>0 居中裁成正方形并 LANCZOS 缩放到该边长；图片模式始终保持原图/生成比例不裁正方形",
+    "default": 640
+  },
+  "output_format": {
+    "type": "string",
+    "description": "输出图片格式",
+    "hint": "填 png 或 jpeg，其他非法值自动回落为 png",
+    "default": "png"
+  },
+  "prompt": {
+    "type": "string",
+    "description": "改图提示词",
+    "hint": "发给 /v1/images/edits 的提示词，默认兼顾头像、照片、插画、表情包、多角色及无头部物品/Logo；可按需自定义",
+    "default": "Strict image edit of the input image (whether a profile avatar, photograph, anime, chibi, illustration, 3D render, pixel art, animal/pet, meme, or logo). Preserve the original composition, aspect ratio, exact subject identity, face, expression, pose, clothing, colors, background, lighting, and exact art style. ONLY add a classic festive red-and-white Santa Christmas hat (rich velvety red cap with soft fluffy white fur trim and a round white pom-pom at the tip), rendered seamlessly in the EXACT SAME art style, shading, stroke weight, grain, and lighting as the input image. Fit the hat naturally on top of the subject's head matching head tilt, hair, bangs, ears, and accessories (let animal ears or hair strands interact naturally with the brim). If there are multiple prominent characters or people, give each main subject a fitting Santa hat sized naturally to them. If the image is an object, text, symbol, or abstract logo with no head, perch a cute matching Santa hat slightly tilted on its top or top-right corner. If the top of the head is very close to the top border of the frame, rest the hat brim snugly along the upper forehead with the pointed cap drooping naturally to one side (or zoom out slightly on tight square avatars) so the entire hat reads clearly without awkward clipping. Keep everything else completely unchanged. ZERO added text, watermarks, borders, snowflakes, stickers, or extra decorations."
+  },
+  "trigger_words": {
+    "type": "string",
+    "description": "触发词列表",
+    "hint": "逗号或中文逗号分隔，要求整条消息精确等于触发词（忽略大小写与首尾空白/零宽字符），不接受多余闲聊文字以防误触发和提示词注入",
+    "default": "圣诞帽,加圣诞帽,戴圣诞帽,带圣诞帽"
+  },
+  "allow_bare_self_trigger": {
+    "type": "bool",
+    "description": "裸发触发词给发送者自己戴圣诞帽",
+    "hint": "开启后在群里直接发「圣诞帽」无需加 / 或 @ 就会给发言人自己戴上（仍要求整条消息精确等于触发词，闲聊不会误触发）；关闭后需带 / 或唤醒词才给自己戴",
+    "default": true
+  },
+  "timeout_seconds": {
+    "type": "int",
+    "description": "接口超时秒数",
+    "hint": "范围 10–600 秒；读超时绝不自动重试，避免重复计费",
+    "default": 180
+  },
+  "max_retries": {
+    "type": "int",
+    "description": "瞬态错误额外重试次数",
+    "hint": "范围 0–3；仅对 429/502/503/504、invalid sse data json、空图或截断图重试，读超时和 4xx 鉴权/参数错误绝不重试",
+    "default": 1
+  },
+  "cooldown_seconds": {
+    "type": "int",
+    "description": "单人冷却秒数",
+    "hint": "范围 0–86400，0 表示不限；仅在成功生成图片后记录冷却，失败不触发冷却",
+    "default": 30
+  },
+  "daily_limit": {
+    "type": "int",
+    "description": "每人每天成功次数上限",
+    "hint": "按北京时间自然日（UTC+8）统计，范围 0–1000，0 表示不限；仅成功生成后扣次数，失败不扣",
+    "default": 10
+  },
+  "max_concurrency": {
+    "type": "int",
+    "description": "全局最大并发数",
+    "hint": "范围 1–10；同时超过该数量的生图请求会立即提示稍后再试；同一用户同时最多 1 个进行中的请求",
+    "default": 2
+  },
+  "reaction_emoji_enabled": {
+    "type": "bool",
+    "description": "收到指令时贴表情回应",
+    "hint": "开启后在群聊开始处理时，对触发消息调用 set_msg_emoji_like 贴一个 QQ 表情；贴表情失败只记警告，不影响生图",
+    "default": true
+  },
+  "reaction_emoji_id": {
+    "type": "string",
+    "description": "回应表情 ID",
+    "hint": "QQ 系统表情默认 124（OK，稳定在白名单内）；常用：124=OK、76=赞、66=爱心、320=庆祝、147=棒棒糖；留空则不贴",
+    "default": "124"
+  },
+  "reaction_emoji_type": {
+    "type": "string",
+    "description": "回应表情类型（选填）",
+    "hint": "留空则不传 emoji_type 由 NapCat 自动推断；填写正整数（如 1=QQ 系统表情、2=Unicode Emoji）时随请求一并传递",
+    "default": ""
+  },
+  "send_waiting_tip": {
+    "type": "bool",
+    "description": "开始生图前发送文字等待提示",
+    "hint": "默认关闭（改用贴表情回应更清爽）；开启后会先发一条纯文字提示（假 @，不会真 @ 人）",
+    "default": false
+  },
+  "at_text": {
+    "type": "bool",
+    "description": "回复名字前加纯文字 @",
+    "hint": "回复中绝不构造真 At 组件；开启显示「@群名片」，关闭显示「群名片」，都不会提醒任何人",
+    "default": true
+  },
+  "group_blacklist": {
+    "type": "string",
+    "description": "群号黑名单",
+    "hint": "不生效的群号列表，逗号、中文逗号或空格分隔；命中后静默忽略，不回复也不交给默认 LLM",
+    "default": ""
+  }
+}
