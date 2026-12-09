@@ -72,7 +72,7 @@ https://github.com/MinatoZei/astrbot_plugin_santahat
 | `image_quality` | string | `medium` | 请求 `quality`（`low`/`medium`/`high`/`auto`，留空不传） |
 | `output_size` | int | `640` | 头像模式输出正方形边长（0–2048，0 为原生尺寸） |
 | `output_format` | string | `png` | 输出格式：`png` 或 `jpeg`（非法值回落 `png`） |
-| `prompt` | string | 内置英文提示词 | 改图提示词，兼顾头像、照片、插画、表情包、多角色及物体/Logo |
+| `prompt` | string | 内置通用提示词 | 改图提示词，内置多种边界情况处理（原帽替换防叠帽、全盔保留、耳朵/角/配饰自然避让、姿态与紧构图、多主体及无头物体/风景） |
 | `trigger_words` | string | `圣诞帽,加圣诞帽,戴圣诞帽,带圣诞帽` | 触发词列表（逗号/中文逗号分隔，精确匹配） |
 | `allow_bare_self_trigger` | bool | `true` | 群聊直接发触发词（无 `/` 无 `@`）是否给发送者自己戴 |
 | `timeout_seconds` | int | `180` | 接口读超时秒数（10–600）；**超时绝不重试**以防重复计费 |
